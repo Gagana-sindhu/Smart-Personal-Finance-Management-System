@@ -430,20 +430,26 @@ def test_issue_11_ml_accuracy_rectification_and_baseline_fallback():
 
 def test_forecast_month_boundaries_year_transitions_and_horizons():
     """Verify month boundary rollover, year transition (Dec->Jan), and horizon categorization."""
-    # 1. Year transition: Dec 2026 -> Jan 2027
-    tx_dec = pd.DataFrame([
-        {"txn_date": "2026-11-10", "amount": 2000.0, "category": "Food", "direction": "debit"},
-        {"txn_date": "2026-12-15", "amount": 3500.0, "category": "Groceries", "direction": "debit"},
-    ])
-    feat_dec = build_prediction_features(tx_dec, income=50000, budget=20000, target_month="2026-12")
-    assert feat_dec["predicted_for_month"] == "2027-01"
+    now_period = pd.Timestamp.now().to_period("M")
+    future_year = now_period.year + 1
+    future_nov = f"{future_year}-11"
+    future_dec = f"{future_year}-12"
+    future_jan = f"{future_year + 1}-01"
 
-    pred_dec = predict_next_month_expense(tx_dec, income=50000, budget=20000, target_month="2026-12")
-    assert pred_dec["forecast_month"] == "2027-01"
+    # 1. Year transition: future Dec -> Jan
+    tx_dec = pd.DataFrame([
+        {"txn_date": f"{future_nov}-10", "amount": 2000.0, "category": "Food", "direction": "debit"},
+        {"txn_date": f"{future_dec}-15", "amount": 3500.0, "category": "Groceries", "direction": "debit"},
+    ])
+    feat_dec = build_prediction_features(tx_dec, income=50000, budget=20000, target_month=future_dec)
+    assert feat_dec["predicted_for_month"] == future_jan
+
+    pred_dec = predict_next_month_expense(tx_dec, income=50000, budget=20000, target_month=future_dec)
+    assert pred_dec["forecast_month"] == future_jan
     assert pred_dec["forecast_horizon"] == "upcoming_future"
     assert not pred_dec["is_historical_forecast"]
 
-    # 2. Month boundary: Feb 2026 -> March 2026
+    # 2. Month boundary: Feb 2026 -> March 2026 (historical)
     tx_feb = pd.DataFrame([
         {"txn_date": "2026-01-10", "amount": 1000.0, "category": "Food", "direction": "debit"},
         {"txn_date": "2026-02-15", "amount": 1500.0, "category": "Food", "direction": "debit"},
@@ -456,22 +462,25 @@ def test_forecast_month_boundaries_year_transitions_and_horizons():
     assert pred_feb["forecast_horizon"] == "historical_statement_backcast"
     assert pred_feb["is_historical_forecast"] is True
 
-    # 3. Missing current-month data: closed August/September 2026 estimating ongoing October 2026
-    tx_sep = pd.DataFrame([
-        {"txn_date": "2026-08-10", "amount": 1200.0, "category": "Food", "direction": "debit"},
-        {"txn_date": "2026-09-15", "amount": 1800.0, "category": "Food", "direction": "debit"},
+    # 3. Missing current-month data: closed prior two months estimating ongoing current month
+    prev2 = str(now_period - 2)
+    prev1 = str(now_period - 1)
+    cur_m = str(now_period)
+    tx_cur = pd.DataFrame([
+        {"txn_date": f"{prev2}-10", "amount": 1200.0, "category": "Food", "direction": "debit"},
+        {"txn_date": f"{prev1}-15", "amount": 1800.0, "category": "Food", "direction": "debit"},
     ])
-    pred_sep = predict_next_month_expense(tx_sep, income=50000, budget=20000, target_month="2026-09")
-    assert pred_sep["forecast_month"] == "2026-10"
-    assert pred_sep["forecast_horizon"] == "current_month_estimate"
-    assert pred_sep["is_historical_forecast"] is False
+    pred_cur = predict_next_month_expense(tx_cur, income=50000, budget=20000, target_month=prev1)
+    assert pred_cur["forecast_month"] == cur_m
+    assert pred_cur["forecast_horizon"] == "current_month_estimate"
+    assert pred_cur["is_historical_forecast"] is False
 
-    # 4. Single-month statement boundary: Dec 2026 provisional -> Jan 2027
+    # 4. Single-month statement boundary: future Dec provisional -> Jan
     tx_single_dec = pd.DataFrame([
-        {"txn_date": "2026-12-05", "amount": 4000.0, "category": "Rent", "direction": "debit"},
+        {"txn_date": f"{future_dec}-05", "amount": 4000.0, "category": "Rent", "direction": "debit"},
     ])
-    pred_single_dec = predict_next_month_expense(tx_single_dec, income=50000, budget=20000, target_month="2026-12")
-    assert pred_single_dec["forecast_month"] == "2027-01"
+    pred_single_dec = predict_next_month_expense(tx_single_dec, income=50000, budget=20000, target_month=future_dec)
+    assert pred_single_dec["forecast_month"] == future_jan
     assert pred_single_dec["forecast_horizon"] == "upcoming_future"
 
 
