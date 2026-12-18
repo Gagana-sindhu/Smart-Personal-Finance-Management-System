@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import os
 import sys
 from pathlib import Path
 
@@ -33,11 +34,12 @@ def create_app() -> Flask:
     def too_large(_exc):
         return jsonify({"error": "Upload too large"}), 413
 
-    try:
-        load_expense_model()
-        logging.info("Expense prediction model loaded")
-    except ModelLoadError as exc:
-        logging.warning("%s", exc)
+    if os.getenv("PRELOAD_MODELS", "false").strip().lower() in {"1", "true", "yes", "on"}:
+        try:
+            load_expense_model()
+            logging.info("Expense prediction model loaded")
+        except ModelLoadError as exc:
+            logging.warning("%s", exc)
 
     return app
 

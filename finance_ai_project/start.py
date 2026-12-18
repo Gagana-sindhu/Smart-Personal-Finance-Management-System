@@ -1,7 +1,8 @@
 """Single-service startup script for Render deployment.
 
 Starts the Flask API backend internally (unless API_BASE_URL points to an
-external host) and runs the Streamlit dashboard on $PORT.
+external host) and the Streamlit dashboard on $PORT concurrently so Render's
+port binding and health checks complete quickly.
 """
 
 from __future__ import annotations
@@ -12,9 +13,7 @@ import signal
 import subprocess
 import sys
 import time
-import urllib.error
 import urllib.parse
-import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -24,23 +23,6 @@ def _is_local_url(url: str) -> bool:
     parsed = urllib.parse.urlparse(url)
     host = (parsed.hostname or "").lower()
     return host in {"", "127.0.0.1", "localhost", "::1"}
-
-
-def _wait_for_health(health_url: str, proc: subprocess.Popen[bytes], timeout: float = 60.0) -> bool:
-    deadline = time.monotonic() + timeout
-    while time.monotonic() < deadline:
-        if proc.poll() is not None:
-            print(f"[start.py] Backend exited early with code {proc.returncode}", flush=True)
-            return False
-        try:
-            with urllib.request.urlopen(health_url, timeout=2) as resp:
-                if resp.status == 200:
-                    return True
-        except (urllib.error.URLError, TimeoutError, OSError):
-            pass
-        time.sleep(0.5)
-    print(f"[start.py] Timed out waiting for backend at {health_url}", flush=True)
-    return False
 
 
 def _stop_process(proc: subprocess.Popen[bytes] | None) -> None:
@@ -96,7 +78,7 @@ def main() -> int:
                     "--workers",
                     "1",
                     "--threads",
-                    "4",
+                    "2",
                     "--timeout",
                     "120",
                 ]
@@ -113,11 +95,6 @@ def main() -> int:
 
             print(f"[start.py] Starting backend on {api_base} ...", flush=True)
             backend_proc = subprocess.Popen(backend_cmd, cwd=str(ROOT), env=env)
-
-            if not _wait_for_health(f"{api_base}/health", backend_proc, timeout=60.0):
-                _stop_process(backend_proc)
-                return 1
-            print("[start.py] Backend is healthy.", flush=True)
         else:
             print(f"[start.py] Using external backend at {configured_api_base}", flush=True)
 
@@ -133,15 +110,30 @@ def main() -> int:
             streamlit_port,
             "--server.headless",
             "true",
+            "--server.fileWatcherType",
+            "none",
             "--server.enableCORS",
             "false",
             "--server.enableXsrfProtection",
+            "false",
+            "--browser.gatherUsageStats",
             "false",
         ]
 
         print(f"[start.py] Starting Streamlit on 0.0.0.0:{streamlit_port} ...", flush=True)
         streamlit_proc = subprocess.Popen(streamlit_cmd, cwd=str(ROOT), env=env)
-        return streamlit_proc.wait()
+
+        while True:
+            st_code = streamlit_proc.poll()
+            if st_code is not None:
+                print(f"[start.py] Streamlit exited with code {st_code}", flush=True)
+                return st_code
+            if backend_proc is not None:
+                be_code = backend_proc.poll()
+                if be_code is not None:
+                    print(f"[start.py] Backend exited with code {be_code}", flush=True)
+                    return be_code
+            time.sleep(0.5)
     finally:
         _stop_process(streamlit_proc)
         _stop_process(backend_proc)

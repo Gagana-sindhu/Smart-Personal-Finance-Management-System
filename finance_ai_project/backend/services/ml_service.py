@@ -6,12 +6,10 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-import joblib
 import numpy as np
 import pandas as pd
 
 import warnings
-from sklearn.exceptions import InconsistentVersionWarning
 
 from config.categories import (
     CATEGORY_TO_PREDICTION_BUCKET,
@@ -51,6 +49,9 @@ def load_expense_model():
     path = settings.expense_model_path
     if not Path(path).is_file():
         raise ModelLoadError(f"Expense model not found: {path}")
+    import joblib
+    from sklearn.exceptions import InconsistentVersionWarning
+
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", InconsistentVersionWarning)
         return joblib.load(path)
@@ -62,6 +63,9 @@ def load_classifier_model():
     if not Path(path).is_file():
         logger.warning("Classifier model not found at %s", path)
         return None
+    import joblib
+    from sklearn.exceptions import InconsistentVersionWarning
+
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", InconsistentVersionWarning)
         return joblib.load(path)
