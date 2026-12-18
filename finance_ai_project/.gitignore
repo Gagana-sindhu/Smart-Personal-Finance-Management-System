@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment & secrets
+.env
+*.env.local
+
+# Local databases & uploads
+*.db
+*.db.bak*
+*.sqlite
+*.sqlite3
+backend/finance.db
+backend/uploads/
+frontend/users.db
+
+# Temporary verification scripts
+scratch/
+
+# Personal financial documents
+*.pdf
+temp.pdf
+tests/_fixtures/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Logs & caches
+*.log
+.cache/
+
+# Accidental shortcuts
+*.lnk

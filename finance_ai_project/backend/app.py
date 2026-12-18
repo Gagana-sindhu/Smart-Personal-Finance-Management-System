@@ -1,78 +1,49 @@
-from flask import Flask, request, jsonify
-import joblib
-import pandas as pd
-import os
+"""Flask application factory."""
 
-app = Flask(__name__)
+from __future__ import annotations
 
-# ==============================
-# LOAD MODEL
-# ==============================
+import logging
+import sys
+from pathlib import Path
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+from flask import Flask, jsonify
 
-MODEL_PATH = os.path.join(
-    BASE_DIR,
-    "..",
-    "models",
-    "expense_model_v2.pkl"
-)
+# Ensure project root is on sys.path when running as script.
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
-expense_model = joblib.load(MODEL_PATH)
-
-print("ML Model Loaded Successfully")
+from backend.database import init_db  # noqa: E402
+from backend.routes import register_routes  # noqa: E402
+from backend.services.ml_service import ModelLoadError, load_expense_model  # noqa: E402
+from config.settings import settings  # noqa: E402
 
 
-# ==============================
-# HOME ROUTE
-# ==============================
+def create_app() -> Flask:
+    logging.basicConfig(level=getattr(logging, settings.log_level.upper(), logging.INFO))
+    init_db()
 
-@app.route('/')
-def home():
-    return "Finance AI Backend Running"
+    app = Flask(__name__)
+    app.config["SECRET_KEY"] = settings.secret_key
+    app.config["MAX_CONTENT_LENGTH"] = settings.max_upload_bytes
 
+    register_routes(app)
 
-# ==============================
-# PREDICTION API
-# ==============================
+    @app.errorhandler(413)
+    def too_large(_exc):
+        return jsonify({"error": "Upload too large"}), 413
 
-@app.route('/predict', methods=['POST'])
-def predict():
+    try:
+        load_expense_model()
+        logging.info("Expense prediction model loaded")
+    except ModelLoadError as exc:
+        logging.warning("%s", exc)
 
-    data = request.json
-
-    total_expense = float(data["total_expense"])
-    income = float(data["income"])
-    budget = float(data["budget"])
-
-    input_features = {
-
-        "Food": total_expense * 0.25,
-        "Healthcare": total_expense * 0.05,
-        "Others": total_expense * 0.20,
-        "Recharge": total_expense * 0.10,
-        "Shopping": total_expense * 0.30,
-        "Transport": total_expense * 0.10,
-
-        "Month_num": 1,
-
-        "income": income,
-        "budget": budget,
-
-        "savings": income - total_expense,
-        "prev_expense": total_expense
-    }
-
-    df = pd.DataFrame([input_features])
-
-    prediction = expense_model.predict(df)[0]
-
-    return jsonify({
-        "predicted_expense": float(prediction)
-    })
+    return app
 
 
-# ==============================
+app = create_app()
 
-if __name__ == '__main__':
-    app.run(debug=True)
+
+if __name__ == "__main__":
+    app.run(host=settings.api_host, port=settings.api_port, debug=settings.flask_debug)

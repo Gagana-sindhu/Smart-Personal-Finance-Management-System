@@ -1,0 +1,330 @@
+/* Smart Personal Finance Management System
+   Cohesive Dark Fintech Theme & Component System
+*/
+
+:root {
+  --bg-primary: #0b1329;
+  --bg-secondary: #131f37;
+  --bg-card: #14223f;
+  --border-subtle: #243356;
+  --border-focus: #3b82f6;
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --accent-teal: #0d9488;
+  --accent-teal-bright: #14b8a6;
+  --accent-blue: #2563eb;
+  --accent-blue-bright: #3b82f6;
+  --status-green-bg: #064e3b;
+  --status-green-text: #34d399;
+  --status-green-border: #059669;
+  --status-amber-bg: #78350f;
+  --status-amber-text: #fbbf24;
+  --status-amber-border: #d97706;
+  --status-red-bg: #7f1d1d;
+  --status-red-text: #f87171;
+  --status-red-border: #dc2626;
+  --status-blue-bg: #1e3a8a;
+  --status-blue-text: #60a5fa;
+  --status-blue-border: #2563eb;
+}
+
+/* Page background container */
+.stApp {
+  background: radial-gradient(circle at 50% 0%, #152243 0%, #0b1329 70%) !important;
+  color: var(--text-primary) !important;
+}
+
+.main .block-container {
+  padding-top: 1.5rem;
+  padding-bottom: 3.5rem;
+  max-width: 1350px;
+}
+
+/* Metric card styling */
+div[data-testid="stMetric"], .metric-card {
+  background-color: var(--bg-secondary) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 12px !important;
+  padding: 16px 20px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+div[data-testid="stMetric"]:hover, .metric-card:hover {
+  border-color: var(--accent-teal) !important;
+  box-shadow: 0 6px 18px rgba(13, 148, 136, 0.15) !important;
+}
+
+div[data-testid="stMetricLabel"] {
+  font-size: 0.82rem !important;
+  font-weight: 600 !important;
+  color: var(--text-muted) !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.04em !important;
+  margin-bottom: 4px !important;
+}
+
+div[data-testid="stMetricValue"] {
+  font-size: 1.65rem !important;
+  font-weight: 800 !important;
+  color: var(--text-primary) !important;
+  letter-spacing: -0.02em !important;
+}
+
+div[data-testid="stMetricDelta"] {
+  font-size: 0.85rem !important;
+  font-weight: 600 !important;
+}
+
+/* Headings */
+h1 {
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.03em !important;
+}
+
+h2, h3 {
+  color: #f1f5f9 !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em !important;
+  margin-top: 1.25rem !important;
+}
+
+h4, h5 {
+  color: #e2e8f0 !important;
+  font-weight: 600 !important;
+}
+
+p, span, label, small {
+  color: var(--text-secondary);
+}
+
+/* Status Badges & Pills */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  border-radius: 9999px;
+  letter-spacing: 0.02em;
+}
+
+.pill-active, .pill-success {
+  background-color: var(--status-green-bg) !important;
+  border-color: var(--status-green-border) !important;
+  color: var(--status-green-text) !important;
+}
+
+.pill-info {
+  background-color: var(--status-blue-bg) !important;
+  border-color: var(--status-blue-border) !important;
+  color: var(--status-blue-text) !important;
+}
+
+.pill-amber, .pill-warning {
+  background-color: var(--status-amber-bg) !important;
+  border-color: var(--status-amber-border) !important;
+  color: var(--status-amber-text) !important;
+}
+
+.pill-danger, .pill-exceeded {
+  background-color: var(--status-red-bg) !important;
+  border-color: var(--status-red-border) !important;
+  color: var(--status-red-text) !important;
+}
+
+/* Landing Page Hero and Grid */
+.landing-hero {
+  background: linear-gradient(135deg, rgba(19, 31, 55, 0.9) 0%, rgba(11, 19, 41, 0.95) 100%);
+  border: 1px solid var(--border-subtle);
+  border-radius: 20px;
+  padding: 3rem 2.5rem;
+  margin-bottom: 2.5rem;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+  text-align: center;
+}
+
+.landing-title {
+  font-size: 2.6rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.03em;
+  margin: 0 0 0.75rem 0;
+  background: linear-gradient(135deg, #ffffff 30%, #93c5fd 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.landing-subtitle {
+  font-size: 1.15rem;
+  color: #94a3b8;
+  max-width: 800px;
+  margin: 0 auto 1.75rem auto;
+  line-height: 1.6;
+}
+
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 2.5rem;
+}
+
+.feature-card {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 1.5rem;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.feature-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent-teal);
+  box-shadow: 0 8px 24px rgba(13, 148, 136, 0.15);
+}
+
+.feature-icon-circle {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: rgba(13, 148, 136, 0.15);
+  border: 1px solid rgba(13, 148, 136, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  margin-bottom: 1rem;
+}
+
+.feature-card-title {
+  color: #ffffff;
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin: 0 0 0.5rem 0;
+}
+
+.feature-card-desc {
+  color: #94a3b8;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* Authentication Card */
+.auth-container {
+  max-width: 460px;
+  margin: 1.5rem auto 3rem auto;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px;
+  padding: 2.25rem;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+}
+
+.auth-header {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.auth-header h3 {
+  color: #ffffff !important;
+  font-size: 1.45rem !important;
+  font-weight: 800 !important;
+  margin: 0 0 0.4rem 0 !important;
+}
+
+.auth-header p {
+  color: #94a3b8 !important;
+  font-size: 0.9rem !important;
+  margin: 0 !important;
+}
+
+/* Dashboard Polish & Card Containers */
+.dashboard-scope-banner {
+  background: rgba(13, 148, 136, 0.1);
+  border: 1px solid rgba(13, 148, 136, 0.35);
+  border-radius: 10px;
+  padding: 12px 18px;
+  margin: 12px 0;
+  color: #e2e8f0;
+}
+
+/* Dataframe and Table polish */
+div[data-testid="stDataFrame"], div[data-testid="stTable"] {
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  background-color: var(--bg-secondary) !important;
+}
+
+/* Progress bar */
+div[data-testid="stProgress"] > div > div {
+  background: linear-gradient(90deg, #0d9488 0%, #10b981 100%) !important;
+  border-radius: 9999px !important;
+  height: 10px !important;
+}
+
+/* Tabs */
+div[data-testid="stTabs"] button {
+  font-weight: 600 !important;
+  color: #94a3b8 !important;
+  font-size: 0.92rem !important;
+}
+
+div[data-testid="stTabs"] button[aria-selected="true"] {
+  color: #ffffff !important;
+  border-bottom-color: var(--accent-teal) !important;
+}
+
+/* Buttons */
+button[kind="primary"] {
+  background-color: var(--accent-teal) !important;
+  color: #ffffff !important;
+  border-radius: 8px !important;
+  font-weight: 700 !important;
+  border: none !important;
+  padding: 0.55rem 1.35rem !important;
+  box-shadow: 0 2px 8px rgba(13, 148, 136, 0.3) !important;
+  transition: all 0.15s ease !important;
+}
+
+button[kind="primary"]:hover {
+  background-color: #0f766e !important;
+  box-shadow: 0 4px 14px rgba(13, 148, 136, 0.45) !important;
+}
+
+button[kind="secondary"] {
+  background-color: var(--bg-card) !important;
+  color: #e2e8f0 !important;
+  border-radius: 8px !important;
+  font-weight: 600 !important;
+  border: 1px solid var(--border-subtle) !important;
+}
+
+button[kind="secondary"]:hover {
+  border-color: #475569 !important;
+  background-color: #1e293b !important;
+}
+
+/* Expanders */
+div[data-testid="stExpander"] {
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2) !important;
+  background-color: var(--bg-secondary) !important;
+}
+
+/* Streamlit Alert Polish */
+div[data-testid="stAlert"] {
+  border-radius: 10px !important;
+  background-color: var(--bg-secondary) !important;
+  border-width: 1px !important;
+}
