@@ -1,6 +1,8 @@
 import sqlite3
+from pathlib import Path
 
-conn = sqlite3.connect('finance_ai_project/data/finance.db')
+ROOT = Path(__file__).resolve().parent.parent
+conn = sqlite3.connect(ROOT / "data" / "finance.db")
 cur = conn.cursor()
 
 print("--- Check User 1 Imports ---")
@@ -14,11 +16,11 @@ print("Total Feb 2026 txns:", cur.fetchone()[0])
 
 print("\n--- Check Feb 2026 by provider and import_id ---")
 cur.execute("""
-    SELECT source_provider, source_import_id, COUNT(*), 
-           SUM(CASE WHEN direction='debit' THEN amount ELSE 0 END), 
-           SUM(CASE WHEN direction='credit' THEN amount ELSE 0 END) 
-    FROM transactions 
-    WHERE txn_date >= '2026-02-01' AND txn_date <= '2026-02-28' AND user_id = 1 
+    SELECT source_provider, source_import_id, COUNT(*),
+           SUM(CASE WHEN direction='debit' THEN amount ELSE 0 END),
+           SUM(CASE WHEN direction='credit' THEN amount ELSE 0 END)
+    FROM transactions
+    WHERE txn_date >= '2026-02-01' AND txn_date <= '2026-02-28' AND user_id = 1
     GROUP BY source_provider, source_import_id
 """)
 for r in cur.fetchall():

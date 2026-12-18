@@ -8,7 +8,6 @@ import pytest
 
 from backend.database import get_connection
 from backend.services.transaction_service import (
-    compute_transaction_fingerprint,
     import_parsed_transactions,
 )
 from parsers.normalize import ParseResult, ParsedTransaction
@@ -92,7 +91,7 @@ def test_gpay_statement_missing_upi_duplicate_prevention(client):
         "/api/auth/login",
         json={"username": "no_upi_user", "password": "password123"},
     )
-    token = r_login.get_json()["token"]
+    assert r_login.status_code == 200
 
     with get_connection() as conn:
         user_row = conn.execute("SELECT id FROM users WHERE username = 'no_upi_user'").fetchone()

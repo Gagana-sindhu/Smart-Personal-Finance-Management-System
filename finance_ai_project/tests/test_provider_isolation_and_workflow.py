@@ -5,15 +5,12 @@ and Budget Risk Assessment.
 from __future__ import annotations
 
 import io
-import pytest
-from datetime import date
 
 from backend.services.finance_analytics import (
     compute_predicted_budget_impact,
     compute_spending_guidance,
 )
 from parsers.normalize import ParsedTransaction, ParseResult
-from parsers.registry import preview_pdf
 
 
 def _auth_headers(token: str) -> dict[str, str]:

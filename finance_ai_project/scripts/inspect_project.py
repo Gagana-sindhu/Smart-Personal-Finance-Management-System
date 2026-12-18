@@ -1,8 +1,11 @@
 import sqlite3
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parent.parent
+
+
 def check_db(path_str):
-    path = Path(path_str)
+    path = ROOT / path_str
     print(f"=== DB: {path_str} (exists: {path.exists()}) ===")
     if not path.exists():
         return
@@ -21,6 +24,7 @@ def check_db(path_str):
             print("    users:", cur.fetchall())
     except Exception as e:
         print("  Error:", e)
+
 
 if __name__ == "__main__":
     check_db("data/finance.db")

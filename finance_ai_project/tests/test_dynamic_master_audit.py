@@ -7,23 +7,15 @@ All 16 Scenarios run on isolated temporary databases via client fixture.
 from __future__ import annotations
 
 import io
-import re
 import sqlite3
 from pathlib import Path
 import pandas as pd
-import pytest
 
-from backend.database import get_connection
 from backend.services.csv_import import (
     clean_amount,
     clean_date,
-    clean_direction,
     normalize_columns,
-    preview_csv,
-    read_csv_bytes,
 )
-from backend.services.finance_analytics import compute_period_metrics
-from config.settings import settings
 
 ROOT = Path(__file__).resolve().parent.parent
 

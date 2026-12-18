@@ -2,12 +2,10 @@
 
 from __future__ import annotations
 
-import io
 import logging
-from typing import BinaryIO
+from typing import Any, BinaryIO
 
 from config.settings import settings
-from parsers.csv_parser import preview_csv
 from parsers.google_pay import GooglePayParser
 from parsers.normalize import ParseResult
 from parsers.ocr_service import is_ocr_available, ocr_pdf_pages

@@ -2,13 +2,12 @@ from __future__ import annotations
 
 import io
 
-import pandas as pd
 from flask import Blueprint, jsonify, request
 
 from backend.database import fetch_one, get_connection
 from backend.routes.auth import _extract_token
 from backend.services.auth_service import AuthError, resolve_user
-from backend.services.csv_import import preview_csv, read_csv_bytes
+from backend.services.csv_import import preview_csv
 from backend.services.transaction_service import (
     create_manual_transaction,
     dashboard_summary,

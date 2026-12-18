@@ -21,7 +21,6 @@ from config.categories import (
 )
 from config.merchant_rules import (
     MERCHANT_KEYWORD_RULES,
-    is_commercial_entity,
     is_own_account_transfer,
     is_personal_transfer,
     normalize_merchant_name,
@@ -355,7 +354,7 @@ def predict_next_month_expense(
     # 2. Multi-Month History: Feature extraction and Trained Machine Learning model
     try:
         built = build_prediction_features(transactions, income, budget, target_month)
-    except PredictionError as p_err:
+    except PredictionError:
         # Fallback to statement provisional baseline without leaking older database history
         reference_month = target_month or months[-1]
         cur = tx[tx["month"] == reference_month]

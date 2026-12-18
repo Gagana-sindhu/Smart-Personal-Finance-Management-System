@@ -10,8 +10,6 @@ import pytest
 
 from backend.services.finance_analytics import (
     compute_forecast_spending_guidance,
-    compute_period_metrics,
-    compute_spending_guidance,
 )
 from backend.services.ml_service import (
     PredictionError,

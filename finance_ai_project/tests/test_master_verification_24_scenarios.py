@@ -494,7 +494,7 @@ def test_19_mixed_date_format_parser(client):
 # ===========================================================================
 def test_20_password_toggle_and_security(client):
     # Verify scrypt hashing in SQLite DB
-    token = _setup_user(client, "security_user_20", "TopSecretPass999")
+    _setup_user(client, "security_user_20", "TopSecretPass999")
     db_path = settings.database_path
 
     # Check that plaintext password is never stored

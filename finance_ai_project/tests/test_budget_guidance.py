@@ -6,7 +6,6 @@ import pytest
 from backend.services.finance_analytics import (
     compute_budget_tracker,
     compute_predicted_budget_impact,
-    compute_category_insights,
     compute_spending_guidance,
     compute_period_metrics,
 )
@@ -183,7 +182,7 @@ def test_category_insights_with_missing_months():
 def test_end_to_end_budget_guidance_after_mutation_isolated(client):
     """Verify live API summary budget tracker updates dynamically when transactions are added, corrected, or deleted."""
     # Register and login on isolated client
-    reg = client.post("/api/auth/register", json={"username": "budget_user", "password": "Password123!"})
+    client.post("/api/auth/register", json={"username": "budget_user", "password": "Password123!"})
     token = client.post("/api/auth/login", json={"username": "budget_user", "password": "Password123!"}).get_json()["token"]
 
     # 1. Set budget to ₹5,000
@@ -200,7 +199,7 @@ def test_end_to_end_budget_guidance_after_mutation_isolated(client):
         headers=_auth_headers(token),
         json={"txn_date": "2026-09-05", "merchant": "Amazon India", "amount": 4500.0, "category": "Shopping", "direction": "debit"},
     )
-    t1_id = r1.get_json()["id"]
+    assert r1.status_code == 201
 
     s1 = client.get("/api/transactions/summary?month=2026-09", headers=_auth_headers(token)).get_json()
     assert s1["budget_tracker"]["consumption_spending"] == 4500.0
@@ -360,4 +359,3 @@ def test_estimated_savings_label_and_limitations_semantics():
     assert "38,513" in m["savings_formula"]
     assert "tracked eligible consumption only" in m["savings_limitations"]
     assert "personal peer transfers" in m["savings_limitations"]
-

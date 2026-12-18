@@ -20,7 +20,6 @@ import pytest
 import pandas as pd
 
 from backend.services.finance_analytics import (
-    compute_budget_tracker,
     compute_spending_guidance,
     compute_forecast_spending_guidance,
     compute_period_metrics,
@@ -28,14 +27,6 @@ from backend.services.finance_analytics import (
 from backend.services.ml_service import (
     predict_next_month_expense,
     build_prediction_features,
-)
-from backend.database import get_connection
-from backend.services.transaction_service import (
-    set_user_budget,
-    set_user_category_budgets,
-    get_user_category_budgets,
-    dashboard_summary,
-    create_manual_transaction,
 )
 from parsers.registry import parse_pdf
 
@@ -541,6 +532,3 @@ def test_three_tier_breakdown_partial_month_and_fallback_methodology():
     assert pred_66["forecast_month"] == "2026-03"
     assert pred_66["forecast_horizon"] == "historical_statement_backcast"
     assert pred_66["is_historical_forecast"] is True
-
-
-

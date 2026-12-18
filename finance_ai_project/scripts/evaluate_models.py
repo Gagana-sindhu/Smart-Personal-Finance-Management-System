@@ -18,8 +18,8 @@ from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from config.categories import CATEGORY_TO_PREDICTION_BUCKET, PREDICTION_CATEGORY_COLUMNS
-from backend.services.ml_service import classify_merchant
+from config.categories import CATEGORY_TO_PREDICTION_BUCKET, PREDICTION_CATEGORY_COLUMNS  # noqa: E402
+from backend.services.ml_service import classify_merchant  # noqa: E402
 
 
 def load_expense_training_frame() -> pd.DataFrame:
@@ -66,7 +66,7 @@ def evaluate_expense_model() -> None:
         print(f"Model not found at {model_path}")
         return
     model = joblib.load(model_path)
-    
+
     # Evaluate on chronological database pairs first if available
     db_path = ROOT / "data" / "finance.db"
     y_col = "target_next_consumption"
@@ -77,7 +77,7 @@ def evaluate_expense_model() -> None:
             frame = build_training_matrix(db_path)
         except Exception:
             pass
-            
+
     if frame.empty:
         frame = build_monthly_matrix(load_expense_training_frame())
         y_col = "target_next_expense"

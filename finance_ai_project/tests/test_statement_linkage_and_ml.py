@@ -5,12 +5,9 @@ from pathlib import Path
 import pytest
 
 from parsers.registry import parse_pdf
-from backend.database import get_connection
 from backend.services.transaction_service import (
-    get_user_imports,
     get_user_transactions,
     dashboard_summary,
-    import_parsed_transactions,
 )
 from backend.services.ml_service import predict_next_month_expense
 
@@ -293,6 +290,7 @@ def test_production_database_safety():
 # ---------------------------------------------------------------------------
 REAL_GPAY_SEPT_PATH = Path(r"C:\Users\p.gagana sindhu\Downloads\gpay_statement_20260901_20260930.pdf")
 
+
 def test_real_gpay_sept_2026_reconciliation_and_upload_61():
     import sqlite3
 
@@ -329,6 +327,7 @@ def test_real_gpay_sept_2026_reconciliation_and_upload_61():
 # Test 8: Real PhonePe Jan–Feb 2026 PDF Parse & Upload #62 Reconciliation
 # ---------------------------------------------------------------------------
 REAL_PHONEPE_PATH = Path(r"C:\Users\p.gagana sindhu\Downloads\PhonePe_Statement_Jan2026_Feb2026 (1).pdf")
+
 
 def test_real_phonepe_jan_feb_2026_reconciliation_and_upload_62():
     import sqlite3
@@ -557,6 +556,3 @@ def test_strict_consecutive_temporal_gap_and_divergence_transparency():
     assert p_feb["is_divergent"] is True
     assert p_feb["divergence_pct"] > 100.0
     conn.close()
-
-
-

@@ -10,12 +10,10 @@ import pytest
 from PIL import Image, ImageDraw
 
 from config.settings import settings
-from parsers.ocr_service import is_ocr_available, ocr_pdf_pages
+from parsers.ocr_service import is_ocr_available
 from parsers.pdf_extractor import extract_pdf_pages_text, is_meaningful_text
 from parsers.registry import (
-    extract_pdf_text,
     extract_pdf_text_with_metadata,
-    parse_pdf,
 )
 
 ROOT = Path(__file__).resolve().parent.parent

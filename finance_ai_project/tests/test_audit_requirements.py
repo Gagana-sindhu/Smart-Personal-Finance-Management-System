@@ -1,25 +1,13 @@
 from __future__ import annotations
 
-import io
-import sqlite3
 import pandas as pd
 import pytest
 
 from backend.services.finance_analytics import compute_period_metrics
 from backend.services.ml_service import (
     classify_merchant,
-    build_prediction_features,
     predict_next_month_expense,
-    PredictionError,
 )
-from backend.services.transaction_service import (
-    _resolve_category,
-    import_csv_transactions,
-    reclassify_user_transactions,
-    update_transaction,
-)
-from config.categories import NON_CONSUMPTION_DEBIT_CATEGORIES, UNCATEGORIZED
-from config.merchant_rules import normalize_merchant_name, is_personal_transfer, is_own_account_transfer
 
 
 def _auth_headers(token: str) -> dict[str, str]:
@@ -303,7 +291,7 @@ def test_transaction_search_and_filtering(client):
         "/api/auth/register",
         json={"username": "filter_user", "password": "Password123!"},
     )
-    user_id = reg.get_json()["user_id"]
+    assert reg.status_code == 201
     token = client.post(
         "/api/auth/login",
         json={"username": "filter_user", "password": "Password123!"},
@@ -349,5 +337,3 @@ def test_transaction_search_and_filtering(client):
     res_date = r_date.get_json()["transactions"]
     assert len(res_date) == 1
     assert res_date[0]["merchant"] == "Zomato Food Delivery"
-
-

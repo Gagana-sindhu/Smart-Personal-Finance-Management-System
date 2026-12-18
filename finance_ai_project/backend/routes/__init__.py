@@ -1,5 +1,3 @@
-from flask import Blueprint
-
 from backend.routes.auth import auth_bp
 from backend.routes.health import health_bp
 from backend.routes.predict import predict_bp

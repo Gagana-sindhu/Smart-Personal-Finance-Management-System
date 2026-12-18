@@ -13,12 +13,8 @@ Covers:
 
 from __future__ import annotations
 
-import io
-import re
 from pathlib import Path
-import pytest
-
-from config.settings import settings
+from typing import Any
 
 
 # ---------------------------------------------------------------------------
@@ -49,7 +45,7 @@ def evaluate_preview_context_clearing(session_state: dict, pdf_file=None, provid
 def resolve_prediction_statement_kwargs(session_state: dict) -> dict:
     """Exact logic from frontend/streamlit_app.py lines 878-895."""
     active_ctx = session_state.get("active_statement_context")
-    predict_kwargs = {"statement_scoped": True}
+    predict_kwargs: dict[str, Any] = {"statement_scoped": True}
 
     if (
         isinstance(active_ctx, dict)

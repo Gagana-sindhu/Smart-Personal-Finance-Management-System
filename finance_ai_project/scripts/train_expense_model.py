@@ -20,8 +20,8 @@ from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from backend.services.finance_analytics import _prepare_df, consumption_debit_mask
-from config.categories import CATEGORY_TO_PREDICTION_BUCKET, PREDICTION_CATEGORY_COLUMNS
+from backend.services.finance_analytics import _prepare_df, consumption_debit_mask  # noqa: E402
+from config.categories import CATEGORY_TO_PREDICTION_BUCKET, PREDICTION_CATEGORY_COLUMNS  # noqa: E402
 
 
 def build_training_matrix(db_path: Path | None = None, strict_consecutive: bool = True) -> pd.DataFrame:
@@ -110,7 +110,7 @@ def train_and_save_model(output_path: Path | None = None) -> None:
     baseline_pers = data["total_consumption"]  # Month t -> Month t+1 (true naive persistence)
     baseline_lag = data["prev_expense"]        # Month t-1 -> Month t+1 (prior-month lag)
 
-    print(f"=== Training Expense Forecasting Model ===")
+    print("=== Training Expense Forecasting Model ===")
     print(f"Dataset samples (strictly consecutive monthly pairs): {len(data)}")
     print(f"Features ({len(feature_cols)}): {feature_cols}")
 
@@ -127,7 +127,7 @@ def train_and_save_model(output_path: Path | None = None) -> None:
     print("=== Chronological Walk-Forward Validation (Out-of-Sample) ===")
     for i in range(min_train, len(data)):
         X_tr, y_tr = X.iloc[:i], y.iloc[:i]
-        X_val, y_val = X.iloc[i : i + 1], y.iloc[i : i + 1]
+        X_val, y_val = X.iloc[i:i + 1], y.iloc[i:i + 1]
         b_pers = float(baseline_pers.iloc[i])
         b_lag = float(baseline_lag.iloc[i])
         b_mean = float(y.iloc[:i].mean())
